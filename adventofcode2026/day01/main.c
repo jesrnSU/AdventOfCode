@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <limits.h>
 
 static const char path[] = "data.txt";
 enum { length = 1000 };
@@ -13,26 +12,23 @@ static int solvePartTwo(int arr[]){
   }
 
   int num;
-  int smallest = 0, secondSmallest = 0, thirdSmallest = 0;
+  int smallest = -1, secondSmallest = -1, thirdSmallest = -1;
   while(fscanf(fp, "%d", &num) == 1){
-    arr[num]--;
-    smallest = num;
-    secondSmallest = num;
-    thirdSmallest = num;
+    arr[num]++;
   }
 
   for(int i = 0; i < length; i++){
     if(arr[i] == 0){
       continue;
     }
-    else if(arr[i] > arr[smallest]){
+    else if(smallest == -1 || arr[i] < arr[smallest]){
       thirdSmallest = secondSmallest;
       secondSmallest = smallest;
       smallest = i;
-    }else if(arr[i] > arr[secondSmallest]){
+    }else if(secondSmallest == -1 || arr[i] < arr[secondSmallest]){
       thirdSmallest = secondSmallest;
       secondSmallest = i;
-    }else if(arr[i] > arr[thirdSmallest]){
+    }else if(thirdSmallest == -1 || arr[i] < arr[thirdSmallest]){
       thirdSmallest = i;
     }
   }
@@ -55,7 +51,10 @@ static int solvePart1(int arr[]){
   }
 
   for(int i = 0; i < length; i++){
-    if(arr[i] > arr[largest]){
+    if(arr[i] == 0){
+      continue;
+    }
+    else if(arr[i] > arr[largest]){
       thirdLargest = secondLargest;
       secondLargest = largest;
       largest = i;
