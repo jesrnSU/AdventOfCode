@@ -13,7 +13,7 @@ static bool isLesser(int a, int b){
   return a < b;
 }
 
-static int solve(int arr[], const int length, bool (*cmp)(int, int)){
+static int solve(int arr[], bool (*cmp)(int, int)){
   int num;
   int x1 = -1, x2 = -1, x3 = -1;
   FILE *fp = fopen(path, "r");
@@ -24,7 +24,7 @@ static int solve(int arr[], const int length, bool (*cmp)(int, int)){
 
   fclose(fp);
 
-  for(int i = 0; i < length; i++){
+  for(int i = 0; i < LENGTH; i++){
     if(arr[i] == 0){
       continue;
     }else if(x1 == -1 || cmp(arr[i], arr[x1])){
@@ -46,8 +46,8 @@ int main(void){
   int arr[LENGTH] = {0};
   int arr2[LENGTH] = {0};
 
-  printf("Result 1 = %d\n", solve(arr, LENGTH, isGreater));
-  printf("Result 2 = %d\n", solve(arr2, LENGTH, isLesser));
+  printf("Result 1 = %d\n", solve(arr, isGreater));
+  printf("Result 2 = %d\n", solve(arr2, isLesser));
 
   return 0;
 }
