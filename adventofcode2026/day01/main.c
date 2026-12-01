@@ -3,7 +3,6 @@
 #include <stdbool.h>
 
 #define LENGTH 1000
-
 static const char path[] = "data.txt";
 
 static bool isGreater(int a, int b){
