@@ -1,11 +1,47 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
+#include <limits.h>
 
 static const char path[] = "data.txt";
 enum { length = 1000 };
 
-static int solve(int arr[]){
+static int solvePartTwo(int arr[]){
+  FILE *fp = fopen(path, "r");
+  if(fp == NULL){
+    perror(path);
+    return -1;
+  }
+
+  int num;
+  int smallest = 0, secondSmallest = 0, thirdSmallest = 0;
+  while(fscanf(fp, "%d", &num) == 1){
+    arr[num]--;
+    smallest = num;
+    secondSmallest = num;
+    thirdSmallest = num;
+  }
+
+  for(int i = 0; i < length; i++){
+    if(arr[i] == 0){
+      continue;
+    }
+    else if(arr[i] > arr[smallest]){
+      thirdSmallest = secondSmallest;
+      secondSmallest = smallest;
+      smallest = i;
+    }else if(arr[i] > arr[secondSmallest]){
+      thirdSmallest = secondSmallest;
+      secondSmallest = i;
+    }else if(arr[i] > arr[thirdSmallest]){
+      thirdSmallest = i;
+    }
+  }
+
+  fclose(fp);
+  return smallest * secondSmallest * thirdSmallest; 
+}
+
+static int solvePart1(int arr[]){
   FILE *fp = fopen(path, "r");
   if(fp == NULL){
     perror(path);
@@ -37,6 +73,8 @@ static int solve(int arr[]){
 
 int main(void){
   int arr[length] = {0};
-  printf("Result = %d\n", solve(arr));
+  int arr2[length] = {0};
+  printf("Result Part 1 = %d\n", solvePart1(arr));
+  printf("Result Part 2 = %d\n", solvePartTwo(arr2));
   return 0;
 }
