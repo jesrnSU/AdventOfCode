@@ -19,5 +19,5 @@ java -cp bin App
 ## 2026 in C
 
 ```sh
-make -C adventofcode2026 && (cd adventofcode2026/day01 && ../bin/day01)
+make -C adventofcode2026 && (cd adventofcode2026/day# && ../bin/day#)
 ```
