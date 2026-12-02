@@ -3,8 +3,26 @@
 #include <string.h>
 #include <stdbool.h>
 
+/*
+  Part 1:
+    uses distances between indexes in waypoints to calculate distance traveled. 
+    r = 1, o = 2, y = 3... 
+    r -> y is (3-1=2), also handles wraparound distances with abs().
+  Part 2:
+    Solution only reads data once and does calculations inplace instead of sorting or rereading data. 
+*/
+
+long solvePart1();
+long solvePart2();
+int waypointSwitchDistance(bool arr[], int length);
+
 static const char path[] = "data.txt";
 static const char waypoints[] = "roygbv";
+
+int main(void){
+  printf("Result [1] = %ld\n", solvePart1());
+  printf("Result [2] = %ld\n", solvePart2());
+}
 
 long solvePart1(){
   FILE *fp = fopen(path, "r");
@@ -53,21 +71,25 @@ long solvePart2(){
       total += 6; 
     }
   }
+
+  total += waypointSwitchDistance(arr, 6);
   fclose(fp);
 
   return total;
 }
 
-int furthestDistanceTotal(bool arr[], int length){
-  for(int i = length; i > 0; i--){
-    if(arr[i]){
-      
-    }
-    
-  }
-}
+int waypointSwitchDistance(bool arr[], int length){
+  const int baseVal = 5;
+  int val = baseVal;
+  int result = 0;
 
-int main(void){
-  printf("Result [1] = %ld\n", solvePart1());
-  printf("Result [2] = %ld\n", solvePart2());
+  for(int i = length - 1; i > 0; i--){
+    if(arr[i]){
+      result += val;
+      val = baseVal;
+    }else{
+      val--;
+    }
+  }
+  return result + 6;
 }
