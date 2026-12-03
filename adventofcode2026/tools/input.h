@@ -1,0 +1,13 @@
+#ifndef INPUT_H
+#define INPUT_H
+
+#include <stdio.h>
+#include <stdbool.h>
+
+int get_next_char(FILE *fp);
+int peek_next_char(FILE *fp);
+bool get_line(FILE *fp, char *buffer, size_t size);
+char *read_entire_file(const char *filename);
+long get_file_size(FILE *fp);
+
+#endif

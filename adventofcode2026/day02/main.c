@@ -22,6 +22,7 @@ static const char waypoints[] = "roygbv";
 int main(void){
   printf("Result [1] = %ld\n", solvePart1());
   printf("Result [2] = %ld\n", solvePart2());
+  return 0;
 }
 
 long solvePart1(){
