@@ -104,18 +104,23 @@ char **read_file_grid(const char *filename, size_t *out_rows, size_t *out_cols) 
   }
 
   fclose(fp);
-  if (out_rows){
-    *out_rows = rows;
-  }
-  if (out_cols) {
-    *out_cols = cols;
-  }
+  if (out_rows){ *out_rows = rows; }
+  if (out_cols) { *out_cols = cols; }
   return grid;
 }
 
+void free_grid(char **grid, size_t rows){
+  if(grid == NULL) { return; }
+
+  for(size_t i = 0; i < rows; i++){
+    free(grid[i]);
+  }
+  
+  free(grid);
+}
+
 long get_file_size(FILE *fp) {
-  if (fp == NULL)
-    return -1;
+  if (fp == NULL){ return -1; }
 
   long current_pos = ftell(fp); 
   fseek(fp, 0, SEEK_END);

@@ -10,5 +10,6 @@ bool get_line(FILE *fp, char *buffer, size_t size);
 char *read_entire_file(const char *filename);
 long get_file_size(FILE *fp);
 char **read_file_grid(const char *filename, size_t *out_rows, size_t *out_cols);
+void free_grid(char **grid, size_t rows);
 
 #endif
