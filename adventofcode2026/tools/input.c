@@ -64,6 +64,7 @@ char *read_entire_file(const char *filename) {
 char **read_file_grid(const char *filename, size_t *out_rows, size_t *out_cols) {
   FILE *fp = fopen(filename, "r");
   if (fp == NULL) {
+    printf("Error\n");
     return NULL;
   }
 
@@ -115,7 +116,7 @@ void free_grid(char **grid, size_t rows){
   for(size_t i = 0; i < rows; i++){
     free(grid[i]);
   }
-  
+
   free(grid);
 }
 
