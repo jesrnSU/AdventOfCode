@@ -29,7 +29,7 @@ bool get_line(FILE *fp, char *buffer, size_t size) {
   }
 
   if (fgets(buffer, size, fp) == NULL) {
-    return false; 
+    return false;
   }
 
   buffer[strcspn(buffer, "\r\n")] = '\0';
@@ -37,8 +37,8 @@ bool get_line(FILE *fp, char *buffer, size_t size) {
 }
 
 char *read_entire_file(const char *filename) {
-  FILE *fp = fopen(filename, "rb"); 
-  if (fp == NULL){
+  FILE *fp = fopen(filename, "rb");
+  if (fp == NULL) {
     return NULL;
   }
 
@@ -61,14 +61,66 @@ char *read_entire_file(const char *filename) {
   return buffer;
 }
 
+char **read_file_grid(const char *filename, size_t *out_rows, size_t *out_cols) {
+  FILE *fp = fopen(filename, "r");
+  if (fp == NULL) {
+    return NULL;
+  }
+
+  size_t cols = 0;
+  int ch;
+  while ((ch = fgetc(fp)) != EOF && ch != '\n') {
+    cols++;
+  }
+
+  if (cols == 0) {
+    fclose(fp);
+    return NULL;
+  }
+
+  fseek(fp, 0, SEEK_END);
+  long file_size = ftell(fp);
+  rewind(fp);
+
+  size_t rows = (file_size + 1) / (cols + 1);
+
+  char **grid = malloc(rows * sizeof(char *));
+  if (grid == NULL) {
+    fclose(fp);
+    return NULL;
+  }
+
+  for (size_t r = 0; r < rows; r++) {
+    grid[r] = malloc(cols + 1);
+    if (grid[r] == NULL) {
+      free_grid(grid, r);
+      fclose(fp);
+      return NULL;
+    }
+
+    fread(grid[r], 1, cols, fp); 
+    grid[r][cols] = '\0';        
+    fgetc(fp); 
+  }
+
+  fclose(fp);
+  if (out_rows){
+    *out_rows = rows;
+  }
+  if (out_cols) {
+    *out_cols = cols;
+  }
+  return grid;
+}
+
 long get_file_size(FILE *fp) {
   if (fp == NULL)
     return -1;
 
-  long current_pos = ftell(fp); // Save current position
+  long current_pos = ftell(fp); 
   fseek(fp, 0, SEEK_END);
   long size = ftell(fp);
-  fseek(fp, current_pos, SEEK_SET); // Restore position
+  fseek(fp, current_pos, SEEK_SET); 
 
   return size;
 }
