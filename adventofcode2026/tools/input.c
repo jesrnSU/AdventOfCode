@@ -24,7 +24,12 @@ int peek_next_char(FILE *fp) {
 }
 
 bool get_line(FILE *fp, char *buffer, size_t size) {
-  if (fp == NULL || buffer == NULL || size == 0) {
+  size_t length;
+  return get_line_with_length(fp, buffer, size, &length);
+}
+
+bool get_line_with_length(FILE *fp, char *buffer, size_t size, size_t *length) {
+  if (fp == NULL || buffer == NULL || size < 2 || length == NULL) {
     return false;
   }
 
@@ -32,7 +37,8 @@ bool get_line(FILE *fp, char *buffer, size_t size) {
     return false;
   }
 
-  buffer[strcspn(buffer, "\r\n")] = '\0';
+  *length = strcspn(buffer, "\r\n");
+  buffer[*length] = '\0';
   return true;
 }
 
