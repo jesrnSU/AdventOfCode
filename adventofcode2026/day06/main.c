@@ -1,5 +1,4 @@
 #include "tools/input.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -8,6 +7,8 @@
     Every light with only 2 neighbours is a corner.
     3 neighbours -> Edge
     4 neighbours -> Inside
+
+
 */
 
 int solve_p1();
@@ -15,11 +16,11 @@ int solve_p1();
 typedef struct Light{
   int id;
   int nr_of_connections;
-  int connections[4];
+  struct Light *connections[4];
 } Light;
 
 static const char input_path[] = "data2.txt";
-static const int MAX_LIGHTS = 1600;
+enum { MAX_LIGHT_ID = 2026 };
 
 int main(void){
   solve_p1();
@@ -27,10 +28,7 @@ int main(void){
 
 int solve_p1(){
   FILE *fp = fopen(input_path, "r");
-  Light lights[MAX_LIGHTS];
-  int ch;
-  int digit = 0;
-  int index_lights = -1;
+  Light lights[MAX_LIGHT_ID + 1] = {0};
   size_t size = 64;
   size_t length;
   char buffer[size];
@@ -38,28 +36,30 @@ int solve_p1(){
   while(get_line_with_length(fp, buffer, size, &length)){
     char *ptr = buffer;
     char *end_ptr;
-    digit = 0;
-    index_lights++;
+    Light *light = NULL;
     printf("\n");
 
     while(*ptr != '\0'){
-      int val = strtol(ptr, &end_ptr, 10);
+      long val = strtol(ptr, &end_ptr, 10);
 
       if(ptr == end_ptr){
         ptr++;
       }else{
-        if(digit == 0){
-          printf("[ L = %d ]", val);
-          digit = val;
-          Light light = {val, 0};
-          lights[index_lights] = light;
+        int id = abs((int)val);
+        Light *parsed_light = &lights[id];
+        parsed_light->id = id;
+
+        if(light == NULL){
+          light = parsed_light;
+          printf("[ L = %d ]", light->id);
         }else{
-          lights[index_lights].connections[lights[index_lights].nr_of_connections++] = abs(val);
-          printf(" [%d] ", abs(val));
+          light->connections[light->nr_of_connections++] = parsed_light;
+          printf(" [%d] ", parsed_light->id);
         }
         ptr = end_ptr;
       }
     }
   }
+  fclose(fp);
   return 1;
 }
