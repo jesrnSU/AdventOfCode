@@ -19,16 +19,24 @@ struct Node {
 };
 
 void print_visited();
-void dfs(int display, struct Button buttons[], int length, int depth);
+void dfs(struct Button buttons[], int nr_buttons, long display);
 long solve_p1(struct Button buttons[], int nr_buttons);
+long solve_p2(struct Button buttons[], int nr_buttons);
 struct Button get_button(FILE *fp);
 const char *operation_to_string(enum Operation op);
 int press_button(int display, struct Button button);
-static bool contains(int val);
+static bool contains(int val, int arr[], int arr_length);
 static const char input_path[] = "data.txt";
+
+// p1
 enum { visited_length = 100 };
 static int visited[visited_length];
 static int nr_visited;
+
+// p2
+enum { visited2_length = 10000};
+static int visited_2[visited2_length];
+static int nr_visited2;
 
 int main(void) {
   FILE *fp = fopen(input_path, "r");
@@ -53,9 +61,37 @@ int main(void) {
 
   printf("Result : %d\n", result);
 
+  printf("Result p2: %ld\n", solve_p2(buttons, index));
+
   fclose(fp);
 
   return 0;
+}
+
+long solve_p2(struct Button buttons[], int nr_buttons) {
+  long result = 0;
+
+  dfs(buttons, nr_buttons, 0);
+
+  for(int i = 0; i < nr_visited2; i++){
+    result += visited_2[i];
+  }
+  return result;
+}
+
+void dfs(struct Button buttons[], int nr_buttons, long display) {
+  if(display > 9999 || contains(display, visited_2, nr_visited2)){
+    return;
+  }else{
+    visited_2[nr_visited2++] = display;
+  }
+
+  int next_val;
+
+  for(int i = 0; i < nr_buttons; i++){
+    next_val = press_button(display, buttons[i]);
+    dfs(buttons, nr_buttons, next_val);
+  }
 }
 
 long solve_p1(struct Button buttons[], int nr_buttons) {
@@ -73,7 +109,7 @@ long solve_p1(struct Button buttons[], int nr_buttons) {
       for (int i = 0; i < nr_buttons; i++) {
         int new_val = press_button(display, buttons[i]);
 
-        if (!contains(new_val)) {
+        if (!contains(new_val, visited, nr_visited)) {
           visited[nr_visited++] = new_val;
         }
       }
@@ -82,9 +118,9 @@ long solve_p1(struct Button buttons[], int nr_buttons) {
   return nr_visited;
 }
 
-static bool contains(int val) {
-  for (int i = 0; i < nr_visited; i++) {
-    if (val == visited[i]) {
+static bool contains(int val, int arr[], int arr_length) {
+  for (int i = 0; i < arr_length; i++) {
+    if (val == arr[i]) {
       return true;
     }
   }
