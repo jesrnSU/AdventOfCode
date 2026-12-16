@@ -3,6 +3,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/*
+  Thoughts reminder
+    Every light with only 2 neighbours is a corner.
+    3 neighbours -> Edge
+    4 neighbours -> Inside
+*/
+
 int solve_p1();
 
 typedef struct Light{
