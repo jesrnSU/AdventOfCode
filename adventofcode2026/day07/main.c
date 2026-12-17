@@ -26,6 +26,11 @@ typedef struct Location {
   struct Location *waiting[];
 };
 
-int main(void){
+static const char DATA_PATH[] = "data2.txt";
+static const size_t MAX_NR_LOCATIONS = 804; 
 
+int main(void){
+  
 }
+
+

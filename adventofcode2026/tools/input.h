@@ -13,5 +13,6 @@ char *read_entire_file(const char *filename);
 long get_file_size(FILE *fp);
 char **read_file_grid(const char *filename, size_t *out_rows, size_t *out_cols);
 void free_grid(char **grid, size_t rows);
+bool get_word(FILE *fp, char *word, size_t size);
 
 #endif

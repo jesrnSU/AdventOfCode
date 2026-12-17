@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 int get_next_char(FILE *fp) {
   if (fp == NULL) {
@@ -21,6 +22,27 @@ int peek_next_char(FILE *fp) {
   }
 
   return ch;
+}
+
+bool get_word(FILE *fp, char *word, size_t size){
+  if (fp == NULL || word == NULL || size == 0) {
+    return false;
+  }
+
+  int ch;
+  size_t i = 0;
+
+  while((ch = fgetc(fp)) != EOF && isspace((unsigned char) ch)){}
+
+  while(ch != EOF && !isspace((unsigned char) ch)){
+    if(i < size - 1){
+      word[i++] = (char) ch;
+    }
+    ch = fgetc(fp);
+  }
+
+  word[i] = '\0';
+  return i > 0;
 }
 
 bool get_line(FILE *fp, char *buffer, size_t size) {
