@@ -24,6 +24,11 @@ static const char DATA_PATH[] = "data2.txt";
 
 void solve_p1();
 
+enum Status{
+  WAITING,
+  SOLVED
+};
+
 enum Mode{
   UNKNOWN,
   DIRECT,
@@ -45,7 +50,7 @@ typedef struct Location {
   struct Location *refer1;
   struct Location *refer2;
   enum Mode mode;
-
+  enum Status status;
   struct Location *waiting;
   size_t waiting_len;
 } Location;
@@ -92,6 +97,7 @@ void solve_p1(){
         switch(get_mode(word)){
           case DIRECT:
             word = handle_direct(current, delims);
+            update_waiting(current);
             break;
           case BETWEEN:
             word = handle_between(current, delims);
@@ -119,6 +125,7 @@ static enum Mode get_mode(const char *word){
 
 static char *handle_direct(Location *current, const char *delims){
   current->mode = DIRECT;
+  current->status = SOLVED;
   char *word = strtok(NULL, delims);
   current->x = atoi(word);
   word = strtok(NULL, delims);
@@ -181,6 +188,14 @@ static char *handle_from(Location *current, const char *delims, char *word){
 
 }
 
+// It should update the waiting locations, if they are solved it should
+// update their waiting locations recursively. 
+static void update_waiting(Location *current){
+  for(int i = 0; i < current->waiting_len; i++){
+
+  }
+}
+
 static void print_locations(){
   for(int i = 0; i < nr_locations; i++){
     printf("%s (%s) -> %s - %s\n",
@@ -206,6 +221,7 @@ Location *add_waiting(Location *waiting, size_t len, Location loc){
   waiting[len] = loc;
   return waiting;
 }
+
 
 
 
