@@ -17,6 +17,7 @@
 
     Upd: A location can have a list with every location waiting on it?
 
+    The main idea is that each location should know which locations are waiting on it
 */
 
 static const char DATA_PATH[] = "data2.txt";
@@ -28,6 +29,13 @@ enum Mode{
   DIRECT,
   FROM,
   BETWEEN
+};
+
+static const char *const mode_names[] = {
+  [UNKNOWN] = "UNKNOWN",
+  [DIRECT] = "DIRECT",
+  [FROM] = "FROM",
+  [BETWEEN] = "BETWEEN"
 };
 
 typedef struct Location {
@@ -50,9 +58,12 @@ Location *location_lookup(const char *target_id);
 static enum Mode get_mode(const char *word);
 static char *handle_direct(Location *current, const char *delims);
 static char *handle_between(Location *current, const char *delims);
+static char *handle_from(Location *current, const char *delims, char *word);
+static void print_locations();
 
 int main(void){
   solve_p1();
+  print_locations();
 }
 
 void solve_p1(){
@@ -64,28 +75,34 @@ void solve_p1(){
 
   while(get_line(fp, line, sizeof(line))){
     char *word = strtok(line, delims);
-    Location current = {.id = *word, .mode = UNKNOWN};
 
-    while(word != NULL){
-      printf("%s\n", word);
-      word = strtok(NULL, delims);
-
-      switch(get_mode(word)){
-        case DIRECT:
-          word = handle_direct(&current, delims);
-          break;
-        case BETWEEN:
-          word = handle_between(&current, delims);
-          break;
-        case FROM:
-        case UNKNOWN:
-          break;
-      }
+    Location *current = location_lookup(word);
+    if(current == NULL){
+      current = calloc(1, sizeof(Location));
+      snprintf(current->id, sizeof(current->id), "%s", word); 
+      locations[nr_locations++] = current;
     }
 
-    printf("\n");
+    while(word != NULL){
+      word = strtok(NULL, delims);
+
+      if(word != NULL && strcmp(word, "is") == 0){
+        word = strtok(NULL, delims);
+
+        switch(get_mode(word)){
+          case DIRECT:
+            word = handle_direct(current, delims);
+            break;
+          case BETWEEN:
+            word = handle_between(current, delims);
+            break;
+          default:
+            word = handle_from(current, delims, word);
+            break;
+        }
+      }
+    }
   }
-  
   fclose(fp);
 }
 
@@ -112,29 +129,72 @@ static char *handle_direct(Location *current, const char *delims){
 static char *handle_between(Location *current, const char *delims){
   current->mode = BETWEEN;
   char *word = strtok(NULL, delims);
+
   current->refer1 = location_lookup(word);
   if(current->refer1 == NULL){
-    Location tmp = {.id = *word, .mode = UNKNOWN};
-    locations[nr_locations++] = &tmp;
-    tmp.waiting = add_waiting(tmp.waiting, tmp.waiting_len, *current);
-    tmp.waiting_len++;
+    Location *tmp = calloc(1, sizeof(Location));
+    snprintf(tmp->id, sizeof(tmp->id), "%s", word);
+
+    locations[nr_locations++] = tmp;
+    current->refer1 = tmp;
   }
 
   word = strtok(NULL, delims);
   word = strtok(NULL, delims);
+
   current->refer2 = location_lookup(word);
   if(current->refer2 == NULL){
-    Location tmp = {.id = *word, .mode = UNKNOWN};
-    locations[nr_locations++] = &tmp;
-    tmp.waiting = add_waiting(tmp.waiting, tmp.waiting_len, *current);
-    tmp.waiting_len++;
+    Location *tmp = calloc(1, sizeof(Location));
+    snprintf(tmp->id, sizeof(tmp->id), "%s", word);
+
+    locations[nr_locations++] = tmp;
+    current->refer2 = tmp;
   }
   return word;
 }
 
+static char *handle_from(Location *current, const char *delims, char *word){
+  printf("Reached FROM\n");
+  current->mode = FROM;
+
+  printf("%s\n", word);
+
+  current->x = atoi(word); 
+  word = strtok(NULL, delims);
+
+  printf("%s\n", word);
+  current->y = atoi(word);
+  word = strtok(NULL, delims);
+  word = strtok(NULL, delims);
+
+  current->refer1 = location_lookup(word);
+  if(current->refer1 == NULL){
+    Location *tmp = calloc(1, sizeof(Location));
+    snprintf(tmp->id, sizeof(tmp->id), "%s", word);
+
+    locations[nr_locations++] = tmp;
+    current->refer1 = tmp;
+  }
+
+  printf("Ending FROM\n");
+  return strtok(NULL, delims);
+
+}
+
+static void print_locations(){
+  for(int i = 0; i < nr_locations; i++){
+    printf("%s (%s) -> %s - %s\n",
+      locations[i]->id,
+      mode_names[locations[i]->mode],
+      locations[i]->refer1 ? locations[i]->refer1->id : "NULL",
+      locations[i]->refer2 ? locations[i]->refer2->id : "NULL");
+
+  }
+}
+
 Location *location_lookup(const char *target_id){
   for(int i = 0; i < nr_locations; i++){
-    if(target_id == locations[i]->id){
+    if(strcmp(target_id, locations[i]->id) == 0){
       return locations[i];
     }
   }
@@ -146,6 +206,7 @@ Location *add_waiting(Location *waiting, size_t len, Location loc){
   waiting[len] = loc;
   return waiting;
 }
+
 
 
 
