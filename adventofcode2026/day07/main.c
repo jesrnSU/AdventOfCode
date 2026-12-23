@@ -130,6 +130,9 @@ static char *handle_direct(Location *current, const char *delims){
   current->x = atoi(word);
   word = strtok(NULL, delims);
   current->y = atoi(word);
+
+  update_waiting(current);
+  
   return strtok(NULL, delims);
 }
 
