@@ -20,9 +20,6 @@
     The main idea is that each location should know which locations are waiting on it
 */
 
-static const char DATA_PATH[] = "data2.txt";
-
-void solve_p1();
 
 enum Status{
   WAITING,
@@ -55,11 +52,14 @@ typedef struct Location {
   size_t waiting_len;
 } Location;
 
+static const char DATA_PATH[] = "data2.txt";
 static Location *locations[MAX_NR_LOCATIONS];
 static int nr_locations = 0;
 
+void solve_p1();
 Location *add_waiting(Location *waiting, size_t len, Location loc);
 Location *location_lookup(const char *target_id);
+static void update_waiting(Location *current);
 static enum Mode get_mode(const char *word);
 static char *handle_direct(Location *current, const char *delims);
 static char *handle_between(Location *current, const char *delims);
@@ -191,8 +191,22 @@ static char *handle_from(Location *current, const char *delims, char *word){
 // It should update the waiting locations, if they are solved it should
 // update their waiting locations recursively. 
 static void update_waiting(Location *current){
-  for(int i = 0; i < current->waiting_len; i++){
-
+  for(size_t i = 0; i < current->waiting_len; i++){
+    Location *waiting = &current->waiting[i];
+    if(waiting->mode == FROM && waiting->status == WAITING){
+      waiting->status == SOLVED;
+      waiting->x = current->x += waiting->x;
+      waiting->y = current->y += waiting->y;
+    }else if(waiting->mode == BETWEEN && waiting->status == WAITING){
+      if(waiting->refer1->status == SOLVED && waiting->refer2->status == SOLVED){
+        waiting->status == SOLVED;
+        int temp_x = abs(waiting->refer1->x - waiting->refer2->x) / 2;
+        int temp_y = abs(waiting->refer1->y - waiting->refer2->y) / 2;
+        waiting->x = (waiting->refer1->x > waiting->refer2->x) ? waiting->refer1->x + temp_x : waiting->refer2->x + temp_x; 
+        waiting->y = (waiting->refer1->y > waiting->refer2->y) ? waiting->refer1->y + temp_y : waiting->refer2->y + temp_y; 
+      }
+    }
+    update_waiting(&current->waiting[i]);
   }
 }
 
