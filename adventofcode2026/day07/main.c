@@ -20,6 +20,15 @@
     The main idea is that each location should know which locations are waiting on it
 */
 
+/*
+  Explanation: 
+    Parses input and detects which mode every row has.
+    DIRECT instantly sets status to SOLVED and adds coordinates.
+    BETWEEN and FROM sets status to WAITING if they are waiting on another Location
+    When a Location is updated it checks if any Locations are waiting on it and updates them.
+    This works recursively until it can't update more locations. 
+*/
+
 
 enum Status{
   WAITING,
