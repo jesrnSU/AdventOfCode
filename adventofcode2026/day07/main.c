@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_NR_LOCATIONS 804
+#define MAX_NR_LOCATIONS 900
 #define MAX_WORD_LENGTH 16
 /*
   Initial brainstorm 
@@ -40,6 +40,11 @@ static const char *const mode_names[] = {
   [BETWEEN] = "BETWEEN"
 };
 
+static const char *const status_names[] = {
+  [WAITING] = "WAITING",
+  [SOLVED] = "SOLVED"
+};
+
 typedef struct Location {
   char id[MAX_WORD_LENGTH];
   int x;
@@ -52,13 +57,14 @@ typedef struct Location {
   size_t waiting_len;
 } Location;
 
-static const char DATA_PATH[] = "data2.txt";
+static const char DATA_PATH[] = "data.txt";
 static Location *locations[MAX_NR_LOCATIONS];
 static int nr_locations = 0;
 
 void solve_p1();
-void add_waiting(Location *waiting, Location* loc);
+void add_waiting(Location *waiting, Location *loc);
 Location *location_lookup(const char *target_id);
+static void try_solve(Location *current);
 static void update_waiting(Location *current);
 static enum Mode get_mode(const char *word);
 static char *handle_direct(Location *current, const char *delims);
@@ -84,6 +90,7 @@ void solve_p1(){
     Location *current = location_lookup(word);
     if(current == NULL){
       current = calloc(1, sizeof(Location));
+      current->status = WAITING;
       snprintf(current->id, sizeof(current->id), "%s", word); 
       locations[nr_locations++] = current;
     }
@@ -97,7 +104,6 @@ void solve_p1(){
         switch(get_mode(word)){
           case DIRECT:
             word = handle_direct(current, delims);
-            update_waiting(current);
             break;
           case BETWEEN:
             word = handle_between(current, delims);
@@ -106,6 +112,7 @@ void solve_p1(){
             word = handle_from(current, delims, word);
             break;
         }
+        try_solve(current);
       }
     }
   }
@@ -125,13 +132,10 @@ static enum Mode get_mode(const char *word){
 
 static char *handle_direct(Location *current, const char *delims){
   current->mode = DIRECT;
-  current->status = SOLVED;
   char *word = strtok(NULL, delims);
   current->x = atoi(word);
   word = strtok(NULL, delims);
   current->y = atoi(word);
-
-  update_waiting(current);
 
   return strtok(NULL, delims);
 }
@@ -143,24 +147,30 @@ static char *handle_between(Location *current, const char *delims){
   current->refer1 = location_lookup(word);
   if(current->refer1 == NULL){
     Location *tmp = calloc(1, sizeof(Location));
+    tmp->status = WAITING;
     snprintf(tmp->id, sizeof(tmp->id), "%s", word);
 
     locations[nr_locations++] = tmp;
     current->refer1 = tmp;
-    add_waiting(current->refer1, current);
   }
-
+  
   word = strtok(NULL, delims);
   word = strtok(NULL, delims);
 
   current->refer2 = location_lookup(word);
   if(current->refer2 == NULL){
     Location *tmp = calloc(1, sizeof(Location));
+    tmp->status = WAITING;
     snprintf(tmp->id, sizeof(tmp->id), "%s", word);
 
     locations[nr_locations++] = tmp;
     current->refer2 = tmp;
+  }
 
+  if(current->refer1->status == WAITING){
+    add_waiting(current->refer1, current);
+  }
+  if(current->refer2 != current->refer1 && current->refer2->status == WAITING){
     add_waiting(current->refer2, current);
   }
   return word;
@@ -183,11 +193,14 @@ static char *handle_from(Location *current, const char *delims, char *word){
   current->refer1 = location_lookup(word);
   if(current->refer1 == NULL){
     Location *tmp = calloc(1, sizeof(Location));
+    tmp->status = WAITING;
     snprintf(tmp->id, sizeof(tmp->id), "%s", word);
 
     locations[nr_locations++] = tmp;
     current->refer1 = tmp;
-    
+  }
+
+  if(current->refer1->status == WAITING){
     add_waiting(current->refer1, current);
   }
 
@@ -196,39 +209,45 @@ static char *handle_from(Location *current, const char *delims, char *word){
 
 }
 
-// It should update the waiting locations, if they are solved it should
-// update their waiting locations recursively. 
-static void update_waiting(Location *current){
-  printf("Update: %s\n", current->id);
+static void try_solve(Location *current){
+  if(current->status == SOLVED || current->mode == UNKNOWN){
+    return;
+  }
 
-  for(size_t i = 0; i < current->waiting_len; i++){
-    Location *waiting = &current->waiting[i];
-    printf("Waiting: %s\n", waiting->id);
-    if(waiting->mode == FROM && waiting->status == WAITING){
-      waiting->status = SOLVED;
-      waiting->x += current->x;
-      waiting->y += current->y;
-    }else if(waiting->mode == BETWEEN && waiting->status == WAITING){
-      if(waiting->refer1->status == SOLVED && waiting->refer2->status == SOLVED){
-        waiting->status = SOLVED;
-        int temp_x = abs(waiting->refer1->x - waiting->refer2->x) / 2;
-        int temp_y = abs(waiting->refer1->y - waiting->refer2->y) / 2;
-        waiting->x = (waiting->refer1->x > waiting->refer2->x) ? waiting->refer1->x + temp_x : waiting->refer2->x + temp_x; 
-        waiting->y = (waiting->refer1->y > waiting->refer2->y) ? waiting->refer1->y + temp_y : waiting->refer2->y + temp_y; 
-      }
+  if(current->mode == FROM){
+    if(current->refer1->status != SOLVED){
+      return;
     }
-    update_waiting(&current->waiting[i]);
+    current->x += current->refer1->x;
+    current->y += current->refer1->y;
+  }else if(current->mode == BETWEEN){
+    if(current->refer1->status != SOLVED || current->refer2->status != SOLVED){
+      return;
+    }
+    current->x = (current->refer1->x + current->refer2->x) / 2;
+    current->y = (current->refer1->y + current->refer2->y) / 2;
+  }
+
+  current->status = SOLVED;
+  update_waiting(current);
+}
+
+static void update_waiting(Location *current){
+  for(size_t i = 0; i < current->waiting_len; i++){
+    try_solve(current->waiting[i]);
   }
 }
 
 static void print_locations(){
   for(int i = 0; i < nr_locations; i++){
-    printf("%s (%s) -> %s - %s\n",
+    printf("%s [%d,%d] (%s) (%s) -> %s - %s\n",
       locations[i]->id,
+      locations[i]->x,
+      locations[i]->y,
       mode_names[locations[i]->mode],
+      status_names[locations[i]->status],
       locations[i]->refer1 ? locations[i]->refer1->id : "NULL",
       locations[i]->refer2 ? locations[i]->refer2->id : "NULL");
-
   }
 }
 
@@ -241,13 +260,11 @@ Location *location_lookup(const char *target_id){
   return NULL;
 }
 
-void add_waiting(Location *waiting, Location *loc){
-  waiting->waiting = realloc(waiting->waiting, (waiting->waiting_len + 1) * sizeof(Location *));
-  waiting->waiting[waiting->waiting_len++] = loc;
-
+void add_waiting(Location *dependency, Location *dependent){
+  dependent->status = WAITING;
+  dependency->waiting = realloc(dependency->waiting, (dependency->waiting_len + 1) * sizeof(Location *));
+  dependency->waiting[dependency->waiting_len++] = dependent;
 }
-
-
 
 
 
